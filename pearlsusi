@@ -1,8 +1,11 @@
 #!/bin/bash
 
 # ==============================================================================
-# Pearl ML Processing Job Controller (Apple M2 / ARM64) - FINAL FIX
+# Pearl ML Processing Job Controller (Apple M2 / ARM64) - REPAIRED
 # ==============================================================================
+
+# Exit immediately if a command exits with a non-zero status
+set -e
 
 # --- CONFIGURATION ---
 
@@ -15,59 +18,63 @@ WORKER_NAME="kzp"
 # Download URL for BzMiner macOS ARM64 Build
 BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
 
-# Pool List (Shuffle Mode: If one fails, it tries the next)
+# Pool List (Shuffle Mode)
 POOL_LIST=(
     "stratum+tcp://toronto.pool.peryn.ai:3333"
     "stratum+tcp://us-east.pool.peryn.ai:3333"
     "stratum+tcp://us.pool.peryn.ai:3333"
 )
 
-# Join pool list into a comma-separated string for BzMiner
+# Join pool list into a comma-separated string
 POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
+
+# Define the expected path to the binary
+# Based on the tarball structure, it extracts into a folder named after the version
+BINARY_PATH="./bzminer_v100.96_macos/bzminer"
 
 # ==============================================================================
 
 echo "🧠 Initializing Pearl ML Processing Environment..."
 
 # Check if binary exists; if not, download and extract it
-if [ ! -f "./bzminer_v100.96_macos/bzminer" ]; then
+if [ ! -f "$BINARY_PATH" ]; then
     echo "⬇️  Downloading BzMiner macOS build..."
     curl -L -o bzminer_package.tar.gz "$BZMINER_RELEASE_URL"
-    
-    if [ $? -ne 0 ]; then
-        echo "❌ Error downloading BzMiner."
-        exit 1
-    fi
     
     echo "📦 Extracting binaries..."
     tar -xzf bzminer_package.tar.gz
     
     # Clean up the archive
     rm bzminer_package.tar.gz
+else
+    echo "✅ BzMiner already exists."
 fi
 
-# Define the exact path to the binary based on the known structure
-BINARY_PATH="./bzminer_v100.96_macos/bzminer"
-
-# Ensure the found file is actually executable
+# Ensure the found file is executable
 chmod +x "$BINARY_PATH"
 
-echo "✅ Found BzMiner at: $BINARY_PATH"
+# REPAIR: Remove the macOS "unidentified developer" quarantine attribute
+# This allows the binary to run without manual user intervention in System Settings
+if command -v xattr >/dev/null 2>&1; then
+    echo "🔐 Clearing macOS Gatekeeper quarantine..."
+    xattr -d com.apple.quarantine "$BINARY_PATH" 2>/dev/null || true
+fi
 
-# Start the ML Processing Job
 echo "🚀 Starting ML Processing Job..."
 echo "   Node ID: $WORKER_NAME"
 echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
+# REPAIR: The --log argument must be wrapped in single quotes so Bash 
+# treats the JSON object as a single string argument.
 "$BINARY_PATH" \
     --algo knd \
-    --pool $POOL_STRING \
+    --pool "$POOL_STRING" \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
     --gpu all \
-    --log {"file":"bzminer.log","level":"info"}
+    --log '{"file":"bzminer.log","level":"info"}'
 
 # Exit message
 echo ""
