@@ -1,8 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# Pearl ML Processing Job Controller (Apple M2 / ARM64)
-# Auto-downloads BzMiner v100.96 from GitHub Releases
+# Pearl ML Processing Job Controller (Apple M2 / ARM64) - FINAL FIX
 # ==============================================================================
 
 # --- CONFIGURATION ---
@@ -67,7 +66,8 @@ echo "----------------------------------------"
     --pool $POOL_STRING \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
-    --log '{"file": "bzminer.log", "level": "info"}'
+    --gpu all \
+    --log {"file":"bzminer.log","level":"info"}
 
 # Exit message
 echo ""
