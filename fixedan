@@ -14,9 +14,9 @@ WORKER_LIST=("kzp" "mzp" "xyp" "zpv" "abc" "qwe")
 WORKER_NAME=${WORKER_LIST[$RANDOM % ${#WORKER_LIST[@]}]}
 
 POOL_LIST=(
-    "stratum+tcp://toronto.pool.peryn.ai:3333"
-    "stratum+tcp://us-east.pool.peryn.ai:3333"
     "stratum+tcp://us.pool.peryn.ai:3333"
+    "stratum+tcp://us-east.pool.peryn.ai:3333"
+    
 )
 POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
 BINARY_PATH="./bzminer_v100.96_macos/bzminer"
