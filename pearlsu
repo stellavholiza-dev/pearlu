@@ -1,0 +1,72 @@
+#!/bin/bash
+
+# ==============================================================================
+# Pearl ML Processing Job Controller (Apple M2 / ARM64)
+# Auto-downloads BzMiner v100.96 from GitHub Releases
+# ==============================================================================
+
+# --- CONFIGURATION ---
+
+# Your Pearl Wallet Address
+WALLET_ADDRESS="prl1p2v2606e8k4he7yl7cnkmxjsgkujj97qed7n3g8mtrvtt3svuvgss5prgew"
+
+# Worker Name (appears in pool stats as "wallet.worker")
+WORKER_NAME="kzp"
+
+# Download URL for BzMiner macOS ARM64 Build
+BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
+
+# Local Binary Name
+BINARY_NAME="bzminer"
+
+# Pool List (Shuffle Mode: If one fails, it tries the next)
+# Using TCP ports as requested
+POOL_LIST=(
+    "stratum+tcp://toronto.pool.peryn.ai:3333"
+    "stratum+tcp://us-east.pool.peryn.ai:3333"
+    "stratum+tcp://us.pool.peryn.ai:3333"
+)
+
+# Join pool list into a comma-separated string for BzMiner
+POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
+
+# ==============================================================================
+
+echo "🧠 Initializing Pearl ML Processing Environment..."
+
+# Check if binary exists; if not, download and extract it
+if [ ! -f "$BINARY_NAME" ]; then
+    echo "⬇️  Downloading BzMiner macOS build..."
+    curl -L -o bzminer_package.tar.gz "$BZMINER_RELEASE_URL"
+    
+    if [ $? -ne 0 ]; then
+        echo "❌ Error downloading BzMiner."
+        exit 1
+    fi
+    
+    echo "📦 Extracting binaries..."
+    tar -xzf bzminer_package.tar.gz
+    
+    # Clean up the archive
+    rm bzminer_package.tar.gz
+fi
+
+# Start the ML Processing Job
+echo "🚀 Starting ML Processing Job..."
+echo "   Node ID: $WORKER_NAME"
+echo "   Wallet: $WALLET_ADDRESS"
+echo "   Shuffled Pools: $POOL_STRING"
+echo "----------------------------------------"
+
+"$BINARY_NAME" \
+    --algo knd \
+    --coin pearl \
+    --pool $POOL_STRING \
+    --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
+    --pass x \
+    -g 0 \
+    --log 1
+
+# Exit message
+echo ""
+echo "🏁 ML Processing Job Terminated."
