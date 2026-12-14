@@ -63,16 +63,14 @@ echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
-# REPAIR 1: Changed --gpu all to --devices all (The correct modern flag)
-# REPAIR 2: Used escaped double quotes for --log to prevent the shell 
-# from splitting the JSON at the commas.
+# THE FIX: Use single quotes around the JSON object so Bash passes it literally
 "$BINARY_PATH" \
     --algo knd \
     --pool "$POOL_STRING" \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
     --devices all \
-    --log "{\"file\":\"bzminer.log\",\"level\":\"info\"}"
+    --log '{"file":"bzminer.log","level":"info"}'
 
 # Exit message
 echo ""
