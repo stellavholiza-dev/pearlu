@@ -6,28 +6,33 @@
 # ==============================================================================
 
 # --- CONFIGURATION ---
+
+# Your Pearl Wallet Address
 WALLET_ADDRESS="prl1p2v2606e8k4he7yl7cnkmxjsgkujj97qed7n3g8mtrvtt3svuvgss5prgew"
+
+# Worker Name (appears in pool stats as "wallet.worker")
 WORKER_NAME="kzp"
+
+# Download URL for BzMiner macOS ARM64 Build
 BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
 
+# Pool List (Shuffle Mode: If one fails, it tries the next)
 POOL_LIST=(
     "stratum+tcp://toronto.pool.peryn.ai:3333"
     "stratum+tcp://us-east.pool.peryn.ai:3333"
     "stratum+tcp://us.pool.peryn.ai:3333"
 )
 
+# Join pool list into a comma-separated string for BzMiner
 POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
 
 # ==============================================================================
 
 echo "🧠 Initializing Pearl ML Processing Environment..."
 
-# 1. Search for the binary recursively (removes -maxdepth and -executable for compatibility)
-BINARY_PATH=$(find . -type f -name "bzminer*" | head -n 1)
-
-# 2. If not found, download and extract
-if [ -z "$BINARY_PATH" ]; then
-    echo "⬇️  BzMiner not found. Downloading macOS build..."
+# Check if binary exists; if not, download and extract it
+if [ ! -f "./bzminer_v100.96_macos/bzminer" ]; then
+    echo "⬇️  Downloading BzMiner macOS build..."
     curl -L -o bzminer_package.tar.gz "$BZMINER_RELEASE_URL"
     
     if [ $? -ne 0 ]; then
@@ -37,22 +42,18 @@ if [ -z "$BINARY_PATH" ]; then
     
     echo "📦 Extracting binaries..."
     tar -xzf bzminer_package.tar.gz
+    
+    # Clean up the archive
     rm bzminer_package.tar.gz
-
-    # 3. Search again after extraction (looking deep into subdirectories)
-    BINARY_PATH=$(find . -type f -name "bzminer*" | head -n 1)
 fi
 
-# 4. Validate that the file was found AND ensure it is executable
-if [ -n "$BINARY_PATH" ]; then
-    echo "✅ Found BzMiner at: $BINARY_PATH"
-    chmod +x "$BINARY_PATH"
-else
-    echo "❌ Error: Could not find the BzMiner executable after extraction."
-    echo "Current Directory Contents:"
-    ls -la
-    exit 1
-fi
+# Define the exact path to the binary based on the known structure
+BINARY_PATH="./bzminer_v100.96_macos/bzminer"
+
+# Ensure the found file is actually executable
+chmod +x "$BINARY_PATH"
+
+echo "✅ Found BzMiner at: $BINARY_PATH"
 
 # Start the ML Processing Job
 echo "🚀 Starting ML Processing Job..."
@@ -64,11 +65,12 @@ echo "----------------------------------------"
 "$BINARY_PATH" \
     --algo knd \
     --coin pearl \
-    --pool "$POOL_STRING" \
+    --pool $POOL_STRING \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
     -g 0 \
     --log 1
 
+# Exit message
 echo ""
 echo "🏁 ML Processing Job Terminated."
