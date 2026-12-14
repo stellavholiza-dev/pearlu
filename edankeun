@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# Exit immediately if a command exits with a non-zero status
+set -e
+
+# --- CONFIGURATION ---
+BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
+ALGO="pearl"
+WALLET_ADDRESS="prl1p2v2606e8k4he7yl7cnkmxjsgkujj97qed7n3g8mtrvtt3svuvgss5prgew"
+WORKER_NAME="kzp"
+POOL_LIST=(
+    "stratum+tcp://toronto.pool.peryn.ai:3333"
+    "stratum+tcp://us-east.pool.peryn.ai:3333"
+    "stratum+tcp://us.pool.peryn.ai:3333"
+)
+POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
+BINARY_PATH="./bzminer_v100.96_macos/bzminer"
+
+# --- SETUP ---
+# Download and extract if necessary
+if [ ! -f "$BINARY_PATH" ]; then
+    curl -L -o bzminer_package.tar.gz "$BZMINER_RELEASE_URL"
+    tar -xzf bzminer_package.tar.gz
+    rm bzminer_package.tar.gz
+fi
+
+chmod +x "$BINARY_PATH"
+
+# Clear macOS Gatekeeper quarantine
+if command -v xattr >/dev/null 2>&1; then
+    xattr -d com.apple.quarantine "$BINARY_PATH" 2>/dev/null || true
+fi
+
+# --- EXECUTION ---
+# We run the miner with minimal noise to prevent the 'essing' error
+"$BINARY_PATH" \
+    -a "$ALGO" \
+    --pool "$POOL_STRING" \
+    --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
+    --pass x \
+    --devices all
