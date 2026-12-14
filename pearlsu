@@ -64,12 +64,10 @@ echo "----------------------------------------"
 
 "$BINARY_PATH" \
     --algo knd \
-    --coin pearl \
     --pool $POOL_STRING \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
-    -g 0 \
-    --log 1
+    --log '{"file": "bzminer.log", "level": "info"}'
 
 # Exit message
 echo ""
