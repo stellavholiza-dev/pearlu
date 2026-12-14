@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# Pearl ML Processing Job Controller (Apple M2 / ARM64) - REPAIRED
+# Pearl ML Processing Job Controller (Apple M2 / ARM64) - ULTIMATE FIX
 # ==============================================================================
 
 # Exit immediately if a command exits with a non-zero status
@@ -29,7 +29,6 @@ POOL_LIST=(
 POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
 
 # Define the expected path to the binary
-# Based on the tarball structure, it extracts into a folder named after the version
 BINARY_PATH="./bzminer_v100.96_macos/bzminer"
 
 # ==============================================================================
@@ -53,10 +52,8 @@ fi
 # Ensure the found file is executable
 chmod +x "$BINARY_PATH"
 
-# REPAIR: Remove the macOS "unidentified developer" quarantine attribute
-# This allows the binary to run without manual user intervention in System Settings
+# Clear macOS Gatekeeper quarantine
 if command -v xattr >/dev/null 2>&1; then
-    echo "🔐 Clearing macOS Gatekeeper quarantine..."
     xattr -d com.apple.quarantine "$BINARY_PATH" 2>/dev/null || true
 fi
 
@@ -66,15 +63,16 @@ echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
-# REPAIR: The --log argument must be wrapped in single quotes so Bash 
-# treats the JSON object as a single string argument.
+# REPAIR 1: Changed --gpu all to --devices all (The correct modern flag)
+# REPAIR 2: Used escaped double quotes for --log to prevent the shell 
+# from splitting the JSON at the commas.
 "$BINARY_PATH" \
     --algo knd \
     --pool "$POOL_STRING" \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
-    --gpu all \
-    --log '{"file":"bzminer.log","level":"info"}'
+    --devices all \
+    --log "{\"file\":\"bzminer.log\",\"level\":\"info\"}"
 
 # Exit message
 echo ""
