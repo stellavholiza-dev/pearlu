@@ -16,11 +16,7 @@ WORKER_NAME="kzp"
 # Download URL for BzMiner macOS ARM64 Build
 BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
 
-# Local Binary Name
-BINARY_NAME="bzminer"
-
 # Pool List (Shuffle Mode: If one fails, it tries the next)
-# Using TCP ports as requested
 POOL_LIST=(
     "stratum+tcp://toronto.pool.peryn.ai:3333"
     "stratum+tcp://us-east.pool.peryn.ai:3333"
@@ -51,6 +47,18 @@ if [ ! -f "$BINARY_NAME" ]; then
     rm bzminer_package.tar.gz
 fi
 
+# Find the actual binary inside the extracted folder/files
+# This handles cases where the file is named 'bzminer', 'bzminer_v100.96_macos', etc.
+BINARY_PATH=$(find . -maxdepth 1 -type f -name "bzminer*" -executable | head -n 1)
+
+if [ -z "$BINARY_PATH" ]; then
+    echo "❌ Error: Could not find the BzMiner executable after extraction."
+    ls -la
+    exit 1
+fi
+
+echo "✅ Found BzMiner at: $BINARY_PATH"
+
 # Start the ML Processing Job
 echo "🚀 Starting ML Processing Job..."
 echo "   Node ID: $WORKER_NAME"
@@ -58,7 +66,7 @@ echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
-"$BINARY_NAME" \
+"$BINARY_PATH" \
     --algo knd \
     --coin pearl \
     --pool $POOL_STRING \
