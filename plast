@@ -9,16 +9,20 @@ set -e
 
 # --- CONFIGURATION ---
 
-# Your Pearl Wallet Address
-WALLET_ADDRESS="prl1p2v2606e8k4he7yl7cnkmxjsgkujj97qed7n3g8mtrvtt3svuvgss5prgew"
-
-# Worker Name (appears in pool stats as "wallet.worker")
-WORKER_NAME="kzp"
-
-# Download URL for BzMiner macOS ARM64 Build
+# 1. UPDATE THIS URL if the current build doesn't support the 'pearl' algo
+# Get the latest macOS ARM64 link from: https://github.com/bzminer/bzminer/releases
 BZMINER_RELEASE_URL="https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_macos.tar.gz"
 
-# Pool List (Shuffle Mode)
+# 2. Algorithm (Updated to pearl)
+ALGO="pearl"
+
+# 3. Your Pearl Wallet Address
+WALLET_ADDRESS="prl1p2v2606e8k4he7yl7cnkmxjsgkujj97qed7n3g8mtrvtt3svuvgss5prgew"
+
+# 4. Worker Name
+WORKER_NAME="kzp"
+
+# 5. Pool List (Shuffle Mode)
 POOL_LIST=(
     "stratum+tcp://toronto.pool.peryn.ai:3333"
     "stratum+tcp://us-east.pool.peryn.ai:3333"
@@ -29,6 +33,7 @@ POOL_LIST=(
 POOL_STRING=$(IFS=,; echo "${POOL_LIST[*]}")
 
 # Define the expected path to the binary
+# Note: If you update the BzMiner version in the URL, you may need to update this path
 BINARY_PATH="./bzminer_v100.96_macos/bzminer"
 
 # ==============================================================================
@@ -70,13 +75,14 @@ fi
 
 echo "🚀 Starting ML Processing Job..."
 echo "   Node ID: $WORKER_NAME"
+echo "   Algorithm: $ALGO"
 echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
-# Run BzMiner
+# Run BzMiner using the -a flag as requested
 "$BINARY_PATH" \
-    --algo knd \
+    -a "$ALGO" \
     --pool "$POOL_STRING" \
     --wallet "$WALLET_ADDRESS.$WORKER_NAME" \
     --pass x \
