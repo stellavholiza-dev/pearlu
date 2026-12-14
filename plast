@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# Pearl ML Processing Job Controller (Apple M2 / ARM64) - STABLE  VERSION
+# Pearl ML Processing Job Controller (Apple M2 / ARM64) - STABLE VERSION
 # ==============================================================================
 
 # Exit immediately if a command exits with a non-zero status
@@ -35,6 +35,17 @@ BINARY_PATH="./bzminer_v100.96_macos/bzminer"
 
 echo "🧠 Initializing Pearl ML Processing Environment..."
 
+# --- GPU AVAILABILITY CHECK ---
+echo "🔍 Checking GPU availability..."
+if system_profiler SPDisplaysDataType | grep -q "Chipset"; then
+    GPU_NAME=$(system_profiler SPDisplaysDataType | grep "Chipset" | sed 's/Chipset: //')
+    echo "✅ GPU detected: $GPU_NAME"
+else
+    echo "⚠️  No dedicated GPU/Chipset detected via system_profiler."
+    echo "   Mining may default to CPU mode."
+fi
+echo "----------------------------------------"
+
 # Check if binary exists; if not, download and extract it
 if [ ! -f "$BINARY_PATH" ]; then
     echo "⬇️  Downloading BzMiner macOS build..."
@@ -63,8 +74,7 @@ echo "   Wallet: $WALLET_ADDRESS"
 echo "   Shuffled Pools: $POOL_STRING"
 echo "----------------------------------------"
 
-# THE FIX: Removed --log entirely. 
-# The logs will still appear in your Job/Console output automatically.
+# Run BzMiner
 "$BINARY_PATH" \
     --algo knd \
     --pool "$POOL_STRING" \
@@ -75,4 +85,3 @@ echo "----------------------------------------"
 # Exit message
 echo ""
 echo "🏁 ML Processing Job Terminated."
-Why this works:
